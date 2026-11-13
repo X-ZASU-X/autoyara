@@ -1,0 +1,11 @@
+output/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+autoyara.toml
+goodware.json.gz
+
+.ruff_cache/
+# make_sample.py qayta yaratadi; antivirus signal bermasligi uchun repoga qo'shilmaydi
+tests/fixtures/fake_malware.exe

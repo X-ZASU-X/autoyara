@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ r.report.name }} — AutoYARA{% endblock %}
+{% block content %}
+{% set v = r.best.validation if r.best else None %}
+<div class="card">
+  <h1>{{ r.report.name }}
+    {% if r.ok %}<span class="badge ok">YAROQLI</span>{% else %}<span class="badge bad">TEKSHIRUVDAN O'TMADI</span>{% endif %}
+  </h1>
+  <div class="muted">SHA256: {{ r.report.sha256 }} · {{ r.report.size }} bayt · {{ r.report.file_type.description }}</div>
+  {% if r.best %}<div class="muted">Qoida manbai: <b>{{ r.best.source }}</b> (urinish #{{ r.best.number }}) · sifat bahosi: <b>{{ v.quality }}/100</b></div>{% endif %}
+</div>
+
+{% if r.best %}
+<div class="card">
+  <h2>YARA qoidasi</h2>
+  <pre>{{ r.rule }}</pre>
+  <p style="margin-top:12px">
+    {% if dir_id and r.rule_path %}<a class="btn" href="/download/{{ dir_id }}/{{ r.rule_path.name }}">.yar faylni yuklab olish</a>
+    <a class="btn secondary" href="/download/{{ dir_id }}/analysis.json">analysis.json</a>
+    <a class="btn secondary" href="/download/{{ dir_id }}/generation.json">generation.json</a>{% endif %}
+    <a class="btn secondary" href="/">Yangi namuna</a>
+  </p>
+  {% if r.best.explanation %}<p class="muted"><b>LLM izohi:</b> {{ r.best.explanation }}</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Avtomatik tekshiruv</h2>
+  <ul class="checks">
+    <li class="{{ 'ok' if v.compiled else 'bad' }}">{{ '✔' if v.compiled else '✘' }} Kompilyatsiya</li>
+    <li class="{{ 'ok' if v.matches_sample else 'bad' }}">{{ '✔' if v.matches_sample else '✘' }} Qoida namunani topadi</li>
+    <li class="{{ 'ok' if not v.ungrounded else 'bad' }}">{{ '✔' if not v.ungrounded else '✘' }} Barcha satrlar namunada mavjud
+      {% if v.ungrounded %}(topilmadi: {{ v.ungrounded|join(', ') }}){% endif %}</li>
+    <li class="{{ 'ok' if not v.weak_standalone else 'bad' }}">{{ '✔' if not v.weak_standalone else '✘' }} Shart kuchli (bitta qisqa satr yetarli emas)
+      {% if v.weak_standalone %}(kuchsiz: {{ v.weak_standalone|join(', ') }}){% endif %}</li>
+    {% if v.goodware_scanned %}
+    <li class="{{ 'ok' if not v.false_positives else 'bad' }}">{{ '✔' if not v.false_positives else '✘' }}
+      False-positive: {{ v.false_positives|length }} ta ({{ v.goodware_scanned }} ta toza fayl tekshirildi)</li>
+    {% else %}
+    <li class="warn">– False-positive tekshiruvi o'tkazilmadi (toza fayllar papkasi sozlanmagan)</li>
+    {% endif %}
+    {% for e in v.errors %}<li class="bad">Xato: {{ e }}</li>{% endfor %}
+    {% for w in v.warnings %}<li class="warn">Ogohlantirish: {{ w }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if r.notes %}<div class="card"><h2>Eslatmalar</h2><ul>{% for n in r.notes %}<li>{{ n }}</li>{% endfor %}</ul></div>{% endif %}
+
+<div class="card">
+  <h2>Statik tahlil</h2>
+  <pre>{{ r.report.summary_lines()|join('\n') }}{% for w in r.report.warnings %}
+! {{ w }}{% endfor %}</pre>
+</div>
+
+{% if r.dynamic %}
+<div class="card">
+  <h2>Dinamik tahlil (sandbox)</h2>
+  <pre>{{ r.dynamic.summary_lines()|join('\n') }}</pre>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Nomzod satrlar ({{ r.candidates|length }})</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Ball</th><th>Tur</th><th>Kodlash</th><th>Qiymat</th></tr>
+    {% for c in r.candidates[:40] %}
+    <tr><td>{{ '%.1f'|format(c.score) }}</td><td>{{ c.category }}</td><td>{{ c.encodings|join('+') }}</td><td><code>{{ c.value }}</code></td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+
+<div class="card">
+  <details><summary>Barcha urinishlar ({{ r.attempts|length }})</summary>
+  {% for a in r.attempts %}
+    <h3 style="font-size:15px;margin:16px 0 6px">#{{ a.number }} · {{ a.source }} ·
+      <span class="{{ 'ok' if a.validation.ok else 'bad' }}">{{ 'yaroqli' if a.validation.ok else 'rad etildi' }}</span>
+      · sifat {{ a.validation.quality }}/100</h3>
+    {% for e in a.validation.errors %}<div class="bad" style="font-size:13px">{{ e }}</div>{% endfor %}
+    <pre style="margin-top:6px">{{ a.rule or "(qoida yo'q)" }}</pre>
+  {% endfor %}
+  </details>
+</div>
+
+<div class="card"><details><summary>Jarayon jurnali</summary><pre style="margin-top:8px">{{ logs|join('\n') }}</pre></details></div>
+{% endblock %}

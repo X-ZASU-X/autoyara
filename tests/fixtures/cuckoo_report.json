@@ -1,0 +1,36 @@
+{
+  "info": {"id": 42, "score": 8.4, "package": "exe"},
+  "signatures": [
+    {"name": "network_http", "description": "Performs some HTTP requests", "severity": 2},
+    {"name": "persistence_autorun", "description": "Installs itself for autorun at Windows startup", "severity": 3},
+    {"name": "ransomware_shadowcopy", "description": "Removes the Shadow Copies to prevent file recovery", "severity": 3},
+    {"name": "injection_createremotethread", "description": "Creates a thread in a remote process", "severity": 3}
+  ],
+  "behavior": {
+    "processes": [
+      {"process_name": "fake_malware.exe", "pid": 2412},
+      {"process_name": "cmd.exe", "pid": 2520}
+    ],
+    "summary": {
+      "mutex": ["Global\\AutoYaraTestMutex_7f3a91"],
+      "file_written": ["C:\\Users\\user\\AppData\\Roaming\\testbot\\config.dat"],
+      "file_deleted": [],
+      "regkey_written": ["HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\TestBot"],
+      "command_line": ["cmd.exe /c vssadmin delete shadows /all /quiet"]
+    }
+  },
+  "network": {
+    "domains": [
+      {"domain": "update-check.evil-test.xyz", "ip": "185.141.27.99"},
+      {"domain": "www.msftconnecttest.com", "ip": "13.107.4.52"}
+    ],
+    "hosts": ["185.141.27.99", "8.8.8.8"],
+    "http": [
+      {"uri": "http://update-check.evil-test.xyz/gate.php?id=WIN-7A1B&os=10", "host": "update-check.evil-test.xyz",
+       "method": "GET", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) TestBot/1.0"}
+    ]
+  },
+  "dropped": [
+    {"name": "config.dat", "sha256": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae", "type": "data"}
+  ]
+}

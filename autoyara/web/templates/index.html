@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>YARA qoidasini avtomatik yaratish</h1>
+  <p class="muted">Zararli dastur namunasini yuklang. Tizim uni <b>ishga tushirmasdan</b> statik tahlil qiladi,
+  LLM yordamida YARA qoidasi yozadi va qoidani avtomatik tekshiradi (kompilyatsiya, namunaga mosligi,
+  satrlarning haqiqiyligi, false-positive).</p>
+</div>
+
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+{% if logs %}<div class="card"><h2>Jarayon jurnali</h2><pre>{{ logs|join('\n') }}</pre></div>{% endif %}
+
+<form class="card" method="post" action="/generate" enctype="multipart/form-data"
+      onsubmit="this.classList.add('busy'); this.querySelector('button').disabled = true;">
+  <label for="sample">Namuna fayli</label>
+  <input id="sample" type="file" name="sample" required>
+
+  <div class="row">
+    <div>
+      <label for="provider">LLM provayderi</label>
+      <select id="provider" name="provider">
+        {% for p, title in [("offline","Offline (LLM'siz, shablon)"),("anthropic","Anthropic Claude"),("openai","OpenAI"),("ollama","Ollama (lokal)")] %}
+        <option value="{{ p }}" {% if cfg.llm.provider == p %}selected{% endif %}>{{ title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="model">Model (ixtiyoriy)</label>
+      <input id="model" type="text" name="model" value="{{ cfg.llm.model }}" placeholder="standart model">
+    </div>
+  </div>
+
+  <label>Cuckoo / CAPE Sandbox</label>
+  <label class="check"><input type="checkbox" name="sandbox"{% if cfg.cuckoo.enabled %} checked{% endif %}> Namunani sandbox'ga yuborish ({{ cfg.cuckoo.flavor }}: {{ cfg.cuckoo.url }})</label>
+  <label class="check"><input type="checkbox" name="deploy"> Yaroqli qoidani sandbox'ga joylash (deploy)</label>
+  <label for="sandbox_report" style="font-weight:400">yoki tayyor hisobot (report.json):</label>
+  <input id="sandbox_report" type="file" name="sandbox_report" accept=".json">
+
+  <p class="muted" style="margin-top:14px">
+    False-positive tekshiruvi papkasi:
+    {% if cfg.validation.goodware_dir %}<b>{{ cfg.validation.goodware_dir }}</b>{% else %}<i>sozlanmagan</i> (autoyara.toml → [validation] goodware_dir){% endif %}
+  </p>
+  <button type="submit">Qoida yaratish</button><span class="loading">Tahlil qilinmoqda, kuting...</span>
+</form>
+{% endblock %}

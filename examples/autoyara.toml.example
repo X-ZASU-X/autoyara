@@ -1,0 +1,36 @@
+# AutoYARA sozlamalari. API kalitlarini bu faylga emas, muhit o'zgaruvchilariga yozing:
+#   PowerShell:  $env:ANTHROPIC_API_KEY = "sk-ant-..."
+#   bash:        export ANTHROPIC_API_KEY=sk-ant-...
+
+[llm]
+provider = "offline"          # anthropic | openai | ollama | offline
+model = ""                    # bo'sh: provayder standarti (anthropic: claude-sonnet-5-5, ollama: qwen2.5-coder:7b)
+max_attempts = 3              # LLM generatsiya + tuzatish urinishlari
+max_tokens = 2048
+timeout = 0                   # soniya; 0 = provayder standarti (bulut API: 120, ollama: 900)
+num_ctx = 16384               # faqat ollama: kontekst oynasi (Ollama standarti 4096 promptni kesadi)
+
+[analysis]
+min_string_length = 6
+max_candidate_strings = 60
+max_file_size_mb = 64
+goodware_db = ""              # autoyara goodware build ... bilan yaratilgan fayl
+
+[validation]
+goodware_dir = ""             # masalan "C:/Windows/System32" — false-positive tekshiruvi uchun
+max_goodware_files = 2000
+require_grounded_strings = true
+
+[cuckoo]
+enabled = false
+url = "http://127.0.0.1:8090" # Cuckoo 2.x: `cuckoo api` (8090); CAPEv2: http://host:8000
+flavor = "cuckoo"             # cuckoo | cape
+api_token_env = "CUCKOO_API_TOKEN"
+analysis_timeout = 120
+wait_timeout = 1200
+poll_interval = 15
+deploy_root = "~/.cuckoo"     # CAPEv2 uchun: /opt/CAPEv2
+
+[output]
+dir = "output"
+author = "AutoYARA"

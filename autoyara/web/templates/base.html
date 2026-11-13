@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}AutoYARA{% endblock %}</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --fg:#1d2330; --muted:#5d6779; --line:#dde1e8;
+          --accent:#2457d6; --ok:#1a7f45; --bad:#c0392b; --warn:#a86400; --code:#0f1420; --codefg:#e6e9ef; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151c; --card:#1b1f29; --fg:#e6e9ef; --muted:#9aa3b5; --line:#2c3240;
+            --accent:#7aa2ff; --ok:#4cc38a; --bad:#ff7b6b; --warn:#f0b04a; --code:#0b0e14; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--fg); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:14px 20px; }
+  header a { color:inherit; text-decoration:none; font-weight:700; font-size:18px; }
+  header span { color:var(--muted); font-size:13px; margin-left:8px; }
+  main { max-width:980px; margin:0 auto; padding:24px 16px 60px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:18px; }
+  h1 { font-size:22px; margin:0 0 6px; } h2 { font-size:17px; margin:0 0 12px; }
+  .muted { color:var(--muted); }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input[type=text], select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); font:inherit; }
+  input[type=file] { font:inherit; }
+  .row { display:flex; gap:16px; flex-wrap:wrap; } .row > div { flex:1 1 220px; }
+  .check { display:flex; gap:8px; align-items:center; font-weight:400; margin-top:10px; }
+  button, .btn { display:inline-block; background:var(--accent); color:#fff; border:0; border-radius:6px; padding:10px 18px; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
+  .btn.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  pre { background:var(--code); color:var(--codefg); padding:14px; border-radius:8px; overflow-x:auto; font:13px/1.45 ui-monospace,Consolas,monospace; margin:0; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
+  .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-weight:700; font-size:13px; }
+  .badge.ok { background:color-mix(in srgb, var(--ok) 15%, transparent); }
+  .badge.bad { background:color-mix(in srgb, var(--bad) 15%, transparent); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .table-wrap { overflow-x:auto; }
+  ul.checks { list-style:none; padding:0; margin:0; } ul.checks li { padding:3px 0; }
+  details summary { cursor:pointer; font-weight:600; }
+  .error { background:color-mix(in srgb, var(--bad) 12%, transparent); border:1px solid var(--bad); padding:10px 14px; border-radius:8px; margin-bottom:16px; }
+  .loading { display:none; margin-left:12px; color:var(--muted); }
+  form.busy .loading { display:inline; }
+</style>
+</head>
+<body>
+<header><a href="/">AutoYARA</a><span>v{{ version }} · statik tahlil + LLM + Cuckoo</span></header>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

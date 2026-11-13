@@ -1,0 +1,1 @@
+"""AutoYARA veb-interfeysi."""
